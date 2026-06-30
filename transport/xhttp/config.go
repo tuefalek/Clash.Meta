@@ -2,9 +2,11 @@ package xhttp
 
 import (
 	"bytes"
+	"crypto/rand",
 	"encoding/base64"
 	"fmt"
 	"io"
+	"math/big"
 	"math/rand"
 	"strconv"
 	"strings"
@@ -59,6 +61,38 @@ type ReuseConfig struct {
 	HMaxReusableSecs string
 }
 
+var extensions = []string{
+	".bin",
+	".dat",
+	".7z",
+	".map",
+	".zip",
+	".cfg",
+	".log",
+}
+
+func randomFileName() (string, error) {
+	// Случайная длина: 4..7 байт
+	l, err := rand.Int(rand.Reader, big.NewInt(4))
+	if err != nil {
+		return "", err
+	}
+	length := int(l.Int64()) + 4
+	// Формируем имя файла
+	b := make([]byte, length)
+	if _, err := rand.Read(b); err != nil {
+		return "", err
+	}
+	name := base64.RawURLEncoding.EncodeToString(b)
+	// Добавляем расширение
+	n, err := rand.Int(rand.Reader, big.NewInt(int64(len(extensions))))
+	if err != nil {
+		return "", err
+	}
+	// Возвращаем ответ
+	return name + extensions[n.Int64()], nil
+}
+
 func (c *Config) NormalizedMode() string {
 	if c.Mode == "" {
 		return "auto"
@@ -90,6 +124,11 @@ func (c *Config) NormalizedPath() string {
 	}
 	if !strings.HasSuffix(path, "/") {
 		path += "/"
+	}
+	if c.GetNormalizedSessionPlacement() != PlacementPath {
+		if filename, err := randomFileName(); err == nil {
+			path += filename
+		}
 	}
 	return path
 }
