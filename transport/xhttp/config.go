@@ -2,7 +2,7 @@ package xhttp
 
 import (
 	"bytes"
-	"crypto/rand",
+	"crypto/rand"
 	"encoding/base64"
 	"fmt"
 	"io"
