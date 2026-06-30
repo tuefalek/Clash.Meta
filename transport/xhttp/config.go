@@ -5,7 +5,6 @@ import (
 	"encoding/base64"
 	"fmt"
 	"io"
-	"math/big"
 	"math/rand"
 	"strconv"
 	"strings"
@@ -112,7 +111,7 @@ func (c *Config) NormalizedPath() string {
 		path += "/"
 	}
 	if c.GetNormalizedSessionPlacement() != PlacementPath {
-		path += filename
+		path += randomFileName()
 	}
 	return path
 }
